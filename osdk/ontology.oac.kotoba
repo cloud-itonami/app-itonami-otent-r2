@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-otent-r2
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.otentgeospatialingest.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-otent-r2")
+  (:iri-base "https://itonami.cloud/ns/otent-geospatial-ingest#")
+
+  (class :otent-geospatial-ingest/ObservationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:otent-geospatial-ingest/DomainGovernedArtifact])
+    (:primary-key :otent-geospatial-ingest/entityId)
+    (:required [:otent-geospatial-ingest/entityId :otent-geospatial-ingest/feedSource :otent-geospatial-ingest/observedAt :otent-geospatial-ingest/governorVerdict :otent-geospatial-ingest/contentAddress :otent-geospatial-ingest/isCommitted])
+    (:invariant "Every ObservationRecord must have exactly one GovernorVerdict before it can be committed to an IcebergTable.")
+    (:meaning "The watching principle — every observation is treated as seen by the sun (お天道様), meaning no row is discarded without an explicit governor ve"))
+
+  (class :otent-geospatial-ingest/FeedSource
+    (:extends [:kotoba/Resource])
+    (:implements [:otent-geospatial-ingest/DomainGovernedArtifact])
+    (:primary-key :otent-geospatial-ingest/entityId)
+    (:required [:otent-geospatial-ingest/entityId :otent-geospatial-ingest/feedName :otent-geospatial-ingest/endpointUrl :otent-geospatial-ingest/pollIntervalSeconds :otent-geospatial-ingest/isActive :otent-geospatial-ingest/lastPolledAt])
+    (:invariant "A GovernorVerdict's decidedAt timestamp must be strictly after the ObservationRecord's observedAt timestamp.")
+    (:meaning "The governor runs as a separate process from the feed poller, ensuring no single actor can both produce and approve observations."))
+
+  (class :otent-geospatial-ingest/GovernorVerdict
+    (:extends [:kotoba/Resource])
+    (:implements [:otent-geospatial-ingest/DomainGovernedArtifact])
+    (:primary-key :otent-geospatial-ingest/entityId)
+    (:required [:otent-geospatial-ingest/entityId :otent-geospatial-ingest/observationEntityId :otent-geospatial-ingest/verdictCode :otent-geospatial-ingest/reasonCode :otent-geospatial-ingest/decidedAt :otent-geospatial-ingest/isSanctioned])
+    (:invariant "No two ObservationRecords in the same IcebergTable may share the same contentAddress value.")
+    (:meaning "Each observation payload is content-addressed via CIDv1 (sha256) to prevent duplicate ingestion across tick cycles."))
+
+  (class :otent-geospatial-ingest/IcebergTable
+    (:extends [:kotoba/Resource])
+    (:implements [:otent-geospatial-ingest/DomainGovernedArtifact])
+    (:primary-key :otent-geospatial-ingest/entityId)
+    (:required [:otent-geospatial-ingest/entityId :otent-geospatial-ingest/tableName :otent-geospatial-ingest/catalogEndpoint :otent-geospatial-ingest/rowCommitCount :otent-geospatial-ingest/retentionDays :otent-geospatial-ingest/lastCommitAt])
+    (:invariant "A TickCycle with isDryRun=false must have rowsCommitted equal to the sum of all committed ObservationRecords produced during that cycle.")
+    (:meaning "A tick cycle either fully commits all surviving observations or rolls back entirely, ensuring no partial state in Iceberg tables."))
+
+  (class :otent-geospatial-ingest/TickCycle
+    (:extends [:kotoba/Resource])
+    (:implements [:otent-geospatial-ingest/DomainGovernedArtifact])
+    (:primary-key :otent-geospatial-ingest/entityId)
+    (:required [:otent-geospatial-ingest/entityId :otent-geospatial-ingest/startedAt :otent-geospatial-ingest/completedAt :otent-geospatial-ingest/feedsPolled :otent-geospatial-ingest/rowsCommitted :otent-geospatial-ingest/isDryRun])
+    (:invariant "If a GovernorVerdict has isSanctioned=true, the linked ObservationRecord's isCommitted must be false.")
+    (:meaning "The sanctions check (src/otent/sanctions.cljk) acts as a hard gate — any observation matching a sanctioned entity is quarantined regardless"))
+
+  (class :otent-geospatial-ingest/WatchlistEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:otent-geospatial-ingest/DomainGovernedArtifact])
+    (:primary-key :otent-geospatial-ingest/entityId)
+    (:required [:otent-geospatial-ingest/entityId :otent-geospatial-ingest/watchType :otent-geospatial-ingest/geoBoundingBox :otent-geospatial-ingest/priorityLevel :otent-geospatial-ingest/isActive :otent-geospatial-ingest/addedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A monitored entity or region tracked by the otent governor for sanctions, coverage gaps, or priority observation."))
+
+  (relation :otent-geospatial-ingest/feedSourceProducesObservations
+    (:from :otent-geospatial-ingest/FeedSource)
+    (:to :otent-geospatial-ingest/ObservationRecord)
+    (:foreign-key :otent-geospatial-ingest/entityId))
+
+  (relation :otent-geospatial-ingest/observationGovernedByVerdict
+    (:from :otent-geospatial-ingest/ObservationRecord)
+    (:to :otent-geospatial-ingest/GovernorVerdict)
+    (:foreign-key :otent-geospatial-ingest/entityId))
+
+  (relation :otent-geospatial-ingest/observationCommittedToTable
+    (:from :otent-geospatial-ingest/ObservationRecord)
+    (:to :otent-geospatial-ingest/IcebergTable)
+    (:foreign-key :otent-geospatial-ingest/entityId))
+
+  (relation :otent-geospatial-ingest/tickCycleExecutedFeeds
+    (:from :otent-geospatial-ingest/TickCycle)
+    (:to :otent-geospatial-ingest/FeedSource)
+    (:foreign-key :otent-geospatial-ingest/entityId))
+
+  (relation :otent-geospatial-ingest/watchlistEntryMonitorsObservations
+    (:from :otent-geospatial-ingest/WatchlistEntry)
+    (:to :otent-geospatial-ingest/ObservationRecord)
+    (:foreign-key :otent-geospatial-ingest/entityId))
+
+  (action :otent-geospatial-ingest/commit-observation-to-iceberg
+    (:target :otent-geospatial-ingest/ObservationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a governed observation record as committed and appends it to the target Iceberg table in R2 Data Catalog."))
+
+  (action :otent-geospatial-ingest/reject-observation-by-governor
+    (:target :otent-geospatial-ingest/ObservationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags an observation record as rejected by the governor, preventing it from being committed to Iceberg."))
+
+  (action :otent-geospatial-ingest/activate-feed-source
+    (:target :otent-geospatial-ingest/FeedSource)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables a feed source for polling during the next tick cycle."))
+
+  (action :otent-geospatial-ingest/deactivate-feed-source
+    (:target :otent-geospatial-ingest/FeedSource)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Disables a feed source so it is skipped during subsequent tick cycles."))
+
+  (action :otent-geospatial-ingest/add-watchlist-entry
+    (:target :otent-geospatial-ingest/WatchlistEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new watchlist entry to monitor a geographic region or entity for coverage gaps or sanctions."))
+
+  (action :otent-geospatial-ingest/apply-iceberg-retention
+    (:target :otent-geospatial-ingest/IcebergTable)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers the retention policy for an Iceberg table, removing rows past the configured retention window."))
+
+)
