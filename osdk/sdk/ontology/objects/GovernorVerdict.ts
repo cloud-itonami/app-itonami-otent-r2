@@ -17,24 +17,32 @@ import type {
 
 export namespace GovernorVerdict {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'decidedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSanctioned'
-    | 'observationEntityId'
-    | 'reasonCode'
+    | 'observationId'
+    | 'ontologyVerificationState'
+    | 'rationale'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verdictCode';
+    | 'verdict';
 
   export interface Links {
-    readonly governedObservation: $SingleLinkAccessor<ObservationRecord>;
+    readonly observedRecord: $SingleLinkAccessor<ObservationRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +82,27 @@ export namespace GovernorVerdict {
     /**
      *   property status: active
      *
-     *   display name: 'IsSanctioned'
+     *   display name: 'ObservationId'
      */
-    readonly isSanctioned: $PropType['boolean'] | undefined;
+    readonly observationId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservationEntityId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly observationEntityId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReasonCode'
+     *   display name: 'Rationale'
      */
-    readonly reasonCode: $PropType['string'] | undefined;
+    readonly rationale: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,9 +118,9 @@ export namespace GovernorVerdict {
     /**
      *   property status: active
      *
-     *   display name: 'VerdictCode'
+     *   display name: 'Verdict'
      */
-    readonly verdictCode: $PropType['string'] | undefined;
+    readonly verdict: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +151,7 @@ export interface GovernorVerdict extends $ObjectTypeDefinition {
     strictProps: GovernorVerdict.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GovernorVerdict';
-    description: 'The independent governance check applied to each observation row before commit; the governor decides whether a row survives or is rejected.';
+    description: 'An independent governance decision on whether an observation record passes or fails admission criteria.';
     displayName: 'Governor Verdict';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface GovernorVerdict extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedObservation: $ObjectMetadata.Link<ObservationRecord, false>;
+      observedRecord: $ObjectMetadata.Link<ObservationRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +217,27 @@ export interface GovernorVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSanctioned'
+       *   display name: 'ObservationId'
        */
-      isSanctioned: $PropertyDef<'boolean', 'nullable', 'single'>;
+      observationId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservationEntityId'
+       *   display name: 'OntologyVerificationState'
        */
-      observationEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReasonCode'
+       *   display name: 'Rationale'
        */
-      reasonCode: $PropertyDef<'string', 'nullable', 'single'>;
+      rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,9 +253,9 @@ export interface GovernorVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerdictCode'
+       *   display name: 'Verdict'
        */
-      verdictCode: $PropertyDef<'string', 'nullable', 'single'>;
+      verdict: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.GovernorVerdict';
     status: 'ACTIVE';

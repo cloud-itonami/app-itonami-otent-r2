@@ -4,7 +4,7 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FeedSource } from './FeedSource.js';
 import type { GovernorVerdict } from './GovernorVerdict.js';
 import type { IcebergTable } from './IcebergTable.js';
-import type { WatchlistEntry } from './WatchlistEntry.js';
+import type { TickCycle } from './TickCycle.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,33 +20,36 @@ import type {
 
 export namespace ObservationRecord {
   export type PropertyKeys =
-    | 'contentAddress'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'feedSource'
     | 'governanceStatus'
-    | 'governorVerdict'
     | 'isCommitted'
+    | 'latitude'
+    | 'longitude'
     | 'observedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceFeedId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly committedObservations: IcebergTable.ObjectSet;
     readonly governorVerdicts: GovernorVerdict.ObjectSet;
+    readonly processingCycle: $SingleLinkAccessor<TickCycle>;
     readonly sourceFeed: $SingleLinkAccessor<FeedSource>;
-    readonly watchedEntry: $SingleLinkAccessor<WatchlistEntry>;
+    readonly targetTable: $SingleLinkAccessor<IcebergTable>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContentAddress'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentAddress: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +77,9 @@ export namespace ObservationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FeedSource'
-     */
-    readonly feedSource: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GovernorVerdict'
-     */
-    readonly governorVerdict: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,9 +89,39 @@ export namespace ObservationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'Latitude'
+     */
+    readonly latitude: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Longitude'
+     */
+    readonly longitude: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ObservedAt'
      */
     readonly observedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceFeedId'
+     */
+    readonly sourceFeedId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +164,7 @@ export interface ObservationRecord extends $ObjectTypeDefinition {
     strictProps: ObservationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ObservationRecord';
-    description: 'A single governed observation row that survived governor validation and was appended to an Iceberg table.';
+    description: 'A single geospatial observation row ingested from a feed source, pending or committed to Iceberg.';
     displayName: 'Observation Record';
     icon: {
       type: 'blueprint';
@@ -152,16 +173,16 @@ export interface ObservationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      committedObservations: $ObjectMetadata.Link<IcebergTable, true>;
       governorVerdicts: $ObjectMetadata.Link<GovernorVerdict, true>;
+      processingCycle: $ObjectMetadata.Link<TickCycle, false>;
       sourceFeed: $ObjectMetadata.Link<FeedSource, false>;
-      watchedEntry: $ObjectMetadata.Link<WatchlistEntry, false>;
+      targetTable: $ObjectMetadata.Link<IcebergTable, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,9 +191,9 @@ export interface ObservationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContentAddress'
+       *   display name: 'CanonicalTargetId'
        */
-      contentAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +221,9 @@ export interface ObservationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FeedSource'
-       */
-      feedSource: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GovernorVerdict'
-       */
-      governorVerdict: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,9 +233,39 @@ export interface ObservationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'Latitude'
+       */
+      latitude: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Longitude'
+       */
+      longitude: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ObservedAt'
        */
       observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceFeedId'
+       */
+      sourceFeedId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

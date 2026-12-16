@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ObservationRecord } from './ObservationRecord.js';
-import type { TickCycle } from './TickCycle.js';
+import type { WatchlistEntry } from './WatchlistEntry.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,36 @@ import type {
 
 export namespace FeedSource {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endpointUrl'
     | 'entityId'
     | 'executionMode'
     | 'feedName'
+    | 'feedUrl'
     | 'governanceStatus'
     | 'isActive'
     | 'lastPolledAt'
+    | 'ontologyVerificationState'
     | 'pollIntervalSeconds'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly executingCycle: $SingleLinkAccessor<TickCycle>;
-    readonly producedObservations: ObservationRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly observations: ObservationRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly watchingEntry: $SingleLinkAccessor<WatchlistEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,12 +62,6 @@ export namespace FeedSource {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EndpointUrl'
-     */
-    readonly endpointUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,6 +83,12 @@ export namespace FeedSource {
     /**
      *   property status: active
      *
+     *   display name: 'FeedUrl'
+     */
+    readonly feedUrl: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -94,9 +107,21 @@ export namespace FeedSource {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PollIntervalSeconds'
      */
     readonly pollIntervalSeconds: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +164,7 @@ export interface FeedSource extends $ObjectTypeDefinition {
     strictProps: FeedSource.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FeedSource';
-    description: 'An open data feed polled by the otent tick actor, such as Kartaview, Mapillary, Panoramax, or Natural Earth.';
+    description: 'An upstream public data feed (satellite, quake, aircraft, fire, vessel) that otent polls during each tick cycle.';
     displayName: 'Feed Source';
     icon: {
       type: 'blueprint';
@@ -148,19 +173,27 @@ export interface FeedSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executingCycle: $ObjectMetadata.Link<TickCycle, false>;
-      producedObservations: $ObjectMetadata.Link<ObservationRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      observations: $ObjectMetadata.Link<ObservationRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      watchingEntry: $ObjectMetadata.Link<WatchlistEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,12 +206,6 @@ export interface FeedSource extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EndpointUrl'
-       */
-      endpointUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,6 +227,12 @@ export interface FeedSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FeedUrl'
+       */
+      feedUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -218,9 +251,21 @@ export interface FeedSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PollIntervalSeconds'
        */
       pollIntervalSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FeedSource } from './FeedSource.js';
+import type { ObservationRecord } from './ObservationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,33 @@ import type {
 
 export namespace TickCycle {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'feedsPolled'
     | 'governanceStatus'
-    | 'isDryRun'
-    | 'rowsCommitted'
+    | 'observationsProcessed'
+    | 'observationsRejected'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly polledFeeds: FeedSource.ObjectSet;
+    readonly processedObservations: ObservationRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +77,45 @@ export namespace TickCycle {
     /**
      *   property status: active
      *
-     *   display name: 'FeedsPolled'
-     */
-    readonly feedsPolled: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsDryRun'
+     *   display name: 'ObservationsProcessed'
      */
-    readonly isDryRun: $PropType['boolean'] | undefined;
+    readonly observationsProcessed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RowsCommitted'
+     *   display name: 'ObservationsRejected'
      */
-    readonly rowsCommitted: $PropType['integer'] | undefined;
+    readonly observationsRejected: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface TickCycle extends $ObjectTypeDefinition {
     strictProps: TickCycle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TickCycle';
-    description: 'A single execution of the otent tick actor that polls feeds, governs rows, and commits surviving observations.';
+    description: 'A single scheduled execution of the otent tick command, encompassing feed polling, governance, and commit phases.';
     displayName: 'Tick Cycle';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface TickCycle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      polledFeeds: $ObjectMetadata.Link<FeedSource, true>;
+      processedObservations: $ObjectMetadata.Link<ObservationRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +218,45 @@ export interface TickCycle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FeedsPolled'
-       */
-      feedsPolled: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsDryRun'
+       *   display name: 'ObservationsProcessed'
        */
-      isDryRun: $PropertyDef<'boolean', 'nullable', 'single'>;
+      observationsProcessed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RowsCommitted'
+       *   display name: 'ObservationsRejected'
        */
-      rowsCommitted: $PropertyDef<'integer', 'nullable', 'single'>;
+      observationsRejected: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
