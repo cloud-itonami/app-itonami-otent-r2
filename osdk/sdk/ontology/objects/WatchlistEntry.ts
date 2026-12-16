@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ObservationRecord } from './ObservationRecord.js';
+import type { FeedSource } from './FeedSource.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +18,23 @@ import type {
 export namespace WatchlistEntry {
   export type PropertyKeys =
     | 'addedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'geoBoundingBox'
     | 'governanceStatus'
     | 'isActive'
-    | 'priorityLevel'
+    | 'ontologyVerificationState'
+    | 'priority'
+    | 'repositoryAnchorId'
+    | 'targetId'
+    | 'targetType'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'watchType';
+    | 'validationDigest';
 
   export interface Links {
-    readonly monitoredObservations: ObservationRecord.ObjectSet;
+    readonly watchedFeedSources: FeedSource.ObjectSet;
   }
 
   export interface Props {
@@ -41,6 +44,12 @@ export namespace WatchlistEntry {
      *   display name: 'AddedAt'
      */
     readonly addedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +77,6 @@ export namespace WatchlistEntry {
     /**
      *   property status: active
      *
-     *   display name: 'GeoBoundingBox'
-     */
-    readonly geoBoundingBox: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -86,9 +89,33 @@ export namespace WatchlistEntry {
     /**
      *   property status: active
      *
-     *   display name: 'PriorityLevel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly priorityLevel: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Priority'
+     */
+    readonly priority: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetId'
+     */
+    readonly targetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetType'
+     */
+    readonly targetType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +128,6 @@ export namespace WatchlistEntry {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WatchType'
-     */
-    readonly watchType: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface WatchlistEntry extends $ObjectTypeDefinition {
     strictProps: WatchlistEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WatchlistEntry';
-    description: 'A monitored entity or region tracked by the otent governor for sanctions, coverage gaps, or priority observation.';
+    description: 'A user-curated entry on the watchlist that elevates priority for specific observation records or feed sources.';
     displayName: 'Watchlist Entry';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface WatchlistEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      monitoredObservations: $ObjectMetadata.Link<ObservationRecord, true>;
+      watchedFeedSources: $ObjectMetadata.Link<FeedSource, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,6 +185,12 @@ export interface WatchlistEntry extends $ObjectTypeDefinition {
        *   display name: 'AddedAt'
        */
       addedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +218,6 @@ export interface WatchlistEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeoBoundingBox'
-       */
-      geoBoundingBox: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,9 +230,33 @@ export interface WatchlistEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PriorityLevel'
+       *   display name: 'OntologyVerificationState'
        */
-      priorityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Priority'
+       */
+      priority: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetId'
+       */
+      targetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetType'
+       */
+      targetType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +269,6 @@ export interface WatchlistEntry extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WatchType'
-       */
-      watchType: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WatchlistEntry';
     status: 'ACTIVE';

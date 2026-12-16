@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-feed-source": {
       "apiName": "activate-feed-source",
-      "description": "Enables a feed source for polling during the next tick cycle.",
+      "description": "Enables polling for a feed source, setting isActive to true and scheduling the next poll interval.",
       "displayName": "Activate Feed Source",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -26,15 +35,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "endpointUrl": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EndpointUrl",
           "required": true,
           "typeClasses": []
         },
@@ -83,6 +83,15 @@
           "required": true,
           "typeClasses": []
         },
+        "feedUrl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FeedUrl",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -124,7 +133,7 @@
           },
           "description": "",
           "displayName": "IsActive",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "lastPolledAt": {
@@ -136,13 +145,31 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "pollIntervalSeconds": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "PollIntervalSeconds",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "add-watchlist-entry": {
       "apiName": "add-watchlist-entry",
-      "description": "Creates a new watchlist entry to monitor a geographic region or entity for coverage gaps or sanctions.",
+      "description": "Creates a new watchlist entry to elevate processing priority for a specified feed source or observation record.",
       "displayName": "Add Watchlist Entry",
       "operations": [
         {
@@ -184,6 +211,15 @@
           },
           "description": "",
           "displayName": "AddedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -241,15 +277,6 @@
             }
           }
         },
-        "geoBoundingBox": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GeoBoundingBox",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -294,12 +321,48 @@
           "required": false,
           "typeClasses": []
         },
-        "priorityLevel": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "priority": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "PriorityLevel",
+          "displayName": "Priority",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "targetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetId",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetType",
           "required": true,
           "typeClasses": []
         },
@@ -320,15 +383,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "watchType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WatchType",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.add-watchlist-entry",
@@ -336,7 +390,7 @@
     },
     "apply-iceberg-retention": {
       "apiName": "apply-iceberg-retention",
-      "description": "Triggers the retention policy for an Iceberg table, removing rows past the configured retention window.",
+      "description": "Triggers the retention policy for an Iceberg table, pruning snapshots older than the configured retentionDays.",
       "displayName": "Apply Iceberg Retention",
       "operations": [
         {
@@ -345,12 +399,21 @@
         }
       ],
       "parameters": {
-        "catalogEndpoint": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CatalogEndpoint",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "catalogName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CatalogName",
           "required": true,
           "typeClasses": []
         },
@@ -452,6 +515,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "retentionDays": {
           "dataType": {
             "type": "integer"
@@ -461,21 +542,21 @@
           "required": false,
           "typeClasses": []
         },
-        "rowCommitCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RowCommitCount",
-          "required": true,
-          "typeClasses": []
-        },
         "tableName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "TableName",
+          "required": true,
+          "typeClasses": []
+        },
+        "totalRows": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TotalRows",
           "required": true,
           "typeClasses": []
         },
@@ -503,7 +584,7 @@
     },
     "commit-observation-to-iceberg": {
       "apiName": "commit-observation-to-iceberg",
-      "description": "Marks a governed observation record as committed and appends it to the target Iceberg table in R2 Data Catalog.",
+      "description": "Appends a governor-approved observation record to the designated Iceberg table, updating isCommitted and table row count.",
       "displayName": "Commit Observation to Iceberg",
       "operations": [
         {
@@ -512,12 +593,12 @@
         }
       ],
       "parameters": {
-        "contentAddress": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentAddress",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -575,15 +656,6 @@
             }
           }
         },
-        "feedSource": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FeedSource",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -619,15 +691,6 @@
             }
           }
         },
-        "governorVerdict": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernorVerdict",
-          "required": true,
-          "typeClasses": []
-        },
         "isCommitted": {
           "dataType": {
             "type": "boolean"
@@ -637,12 +700,57 @@
           "required": false,
           "typeClasses": []
         },
+        "latitude": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Latitude",
+          "required": true,
+          "typeClasses": []
+        },
+        "longitude": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Longitude",
+          "required": false,
+          "typeClasses": []
+        },
         "observedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "ObservedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceFeedId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceFeedId",
           "required": true,
           "typeClasses": []
         },
@@ -670,7 +778,7 @@
     },
     "deactivate-feed-source": {
       "apiName": "deactivate-feed-source",
-      "description": "Disables a feed source so it is skipped during subsequent tick cycles.",
+      "description": "Disables polling for a feed source, setting isActive to false and halting further ingestion from this source.",
       "displayName": "Deactivate Feed Source",
       "operations": [
         {
@@ -679,6 +787,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -694,15 +811,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "endpointUrl": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EndpointUrl",
           "required": true,
           "typeClasses": []
         },
@@ -751,6 +859,15 @@
           "required": true,
           "typeClasses": []
         },
+        "feedUrl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FeedUrl",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -792,7 +909,7 @@
           },
           "description": "",
           "displayName": "IsActive",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "lastPolledAt": {
@@ -804,13 +921,31 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "pollIntervalSeconds": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "PollIntervalSeconds",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -837,7 +972,7 @@
     },
     "reject-observation-by-governor": {
       "apiName": "reject-observation-by-governor",
-      "description": "Flags an observation record as rejected by the governor, preventing it from being committed to Iceberg.",
+      "description": "Marks an observation record as rejected by creating a GovernorVerdict with verdict REJECT and preventing Iceberg commit.",
       "displayName": "Reject Observation by Governor",
       "operations": [
         {
@@ -846,12 +981,12 @@
         }
       ],
       "parameters": {
-        "contentAddress": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentAddress",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -909,15 +1044,6 @@
             }
           }
         },
-        "feedSource": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FeedSource",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -953,15 +1079,6 @@
             }
           }
         },
-        "governorVerdict": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernorVerdict",
-          "required": true,
-          "typeClasses": []
-        },
         "isCommitted": {
           "dataType": {
             "type": "boolean"
@@ -971,12 +1088,57 @@
           "required": false,
           "typeClasses": []
         },
+        "latitude": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Latitude",
+          "required": true,
+          "typeClasses": []
+        },
+        "longitude": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Longitude",
+          "required": false,
+          "typeClasses": []
+        },
         "observedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "ObservedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceFeedId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceFeedId",
           "required": true,
           "typeClasses": []
         },
@@ -1005,117 +1167,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-otent-r2 under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "FeedSource": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1124,20 +1278,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedObservations",
+          "apiName": "observations",
           "cardinality": "MANY",
-          "displayName": "producedObservations",
-          "linkTypeRid": "ri.FeedSource.feed-source-produces-observations.ObservationRecord",
+          "displayName": "observations",
+          "linkTypeRid": "ri.FeedSource.feed-source-observations.ObservationRecord",
           "objectTypeApiName": "ObservationRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "executingCycle",
+          "apiName": "watchingEntry",
           "cardinality": "ONE",
-          "displayName": "executingCycle",
+          "displayName": "watchingEntry",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TickCycle.tick-cycle-executed-feeds.FeedSource",
-          "objectTypeApiName": "TickCycle",
+          "linkTypeRid": "ri.WatchlistEntry.watchlist-entry-targets.FeedSource",
+          "objectTypeApiName": "WatchlistEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.otent-geospatial-ingest-to-repository-anchor.FeedSource",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.otent-geospatial-ingest-to-canonical-parent.FeedSource",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1145,7 +1317,7 @@
         "aliases": [],
         "apiName": "FeedSource",
         "datasources": [],
-        "description": "An open data feed polled by the otent tick actor, such as Kartaview, Mapillary, Panoramax, or Natural Earth.",
+        "description": "An upstream public data feed (satellite, quake, aircraft, fire, vessel) that otent polls during each tick cycle.",
         "displayName": "Feed Source",
         "icon": {
           "color": "#2D72D2",
@@ -1155,6 +1327,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FeedSource.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1173,18 +1357,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.FeedSource.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "endpointUrl": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EndpointUrl",
-            "rid": "ri.FeedSource.endpointUrl",
             "status": {
               "type": "active"
             },
@@ -1227,6 +1399,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "feedUrl": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FeedUrl",
+            "rid": "ri.FeedSource.feedUrl",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1263,12 +1447,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FeedSource.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "pollIntervalSeconds": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "PollIntervalSeconds",
             "rid": "ri.FeedSource.pollIntervalSeconds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FeedSource.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1309,7 +1517,7 @@
     "GovernorVerdict": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1318,11 +1526,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedObservation",
+          "apiName": "observedRecord",
           "cardinality": "ONE",
-          "displayName": "governedObservation",
+          "displayName": "observedRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ObservationRecord.observation-governed-by-verdict.GovernorVerdict",
+          "linkTypeRid": "ri.ObservationRecord.observation-governor-verdicts.GovernorVerdict",
           "objectTypeApiName": "ObservationRecord",
           "status": "ACTIVE"
         }
@@ -1331,7 +1539,7 @@
         "aliases": [],
         "apiName": "GovernorVerdict",
         "datasources": [],
-        "description": "The independent governance check applied to each observation row before commit; the governor decides whether a row survives or is rejected.",
+        "description": "An independent governance decision on whether an observation record passes or fails admission criteria.",
         "displayName": "Governor Verdict",
         "icon": {
           "color": "#2D72D2",
@@ -1341,6 +1549,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GovernorVerdict.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1413,36 +1633,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSanctioned": {
+          "observationId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsSanctioned",
-            "rid": "ri.GovernorVerdict.isSanctioned",
+            "displayName": "ObservationId",
+            "rid": "ri.GovernorVerdict.observationId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationEntityId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ObservationEntityId",
-            "rid": "ri.GovernorVerdict.observationEntityId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GovernorVerdict.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reasonCode": {
+          "rationale": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReasonCode",
-            "rid": "ri.GovernorVerdict.reasonCode",
+            "displayName": "Rationale",
+            "rid": "ri.GovernorVerdict.rationale",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GovernorVerdict.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1473,12 +1705,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "verdictCode": {
+          "verdict": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "VerdictCode",
-            "rid": "ri.GovernorVerdict.verdictCode",
+            "displayName": "Verdict",
+            "rid": "ri.GovernorVerdict.verdict",
             "status": {
               "type": "active"
             },
@@ -1495,7 +1727,7 @@
     "IcebergTable": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1504,11 +1736,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "targetTable",
-          "cardinality": "ONE",
-          "displayName": "targetTable",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ObservationRecord.observation-committed-to-table.IcebergTable",
+          "apiName": "committedRecords",
+          "cardinality": "MANY",
+          "displayName": "committedRecords",
+          "linkTypeRid": "ri.IcebergTable.iceberg-table-committed-records.ObservationRecord",
           "objectTypeApiName": "ObservationRecord",
           "status": "ACTIVE"
         }
@@ -1517,7 +1748,7 @@
         "aliases": [],
         "apiName": "IcebergTable",
         "datasources": [],
-        "description": "An Apache Iceberg table in Cloudflare R2 Data Catalog that receives committed observation rows from the otent actor.",
+        "description": "An Apache Iceberg table in Cloudflare R2 Data Catalog that receives committed observation records.",
         "displayName": "Iceberg Table",
         "icon": {
           "color": "#2D72D2",
@@ -1527,12 +1758,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "catalogEndpoint": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CatalogEndpoint",
-            "rid": "ri.IcebergTable.catalogEndpoint",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IcebergTable.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "catalogName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CatalogName",
+            "rid": "ri.IcebergTable.catalogName",
             "status": {
               "type": "active"
             },
@@ -1611,6 +1854,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IcebergTable.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IcebergTable.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "retentionDays": {
             "dataType": {
               "type": "integer"
@@ -1623,24 +1890,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rowCommitCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "RowCommitCount",
-            "rid": "ri.IcebergTable.rowCommitCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "tableName": {
             "dataType": {
               "type": "string"
             },
             "displayName": "TableName",
             "rid": "ri.IcebergTable.tableName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalRows": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalRows",
+            "rid": "ri.IcebergTable.totalRows",
             "status": {
               "type": "active"
             },
@@ -1681,7 +1948,7 @@
     "ObservationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1694,7 +1961,7 @@
           "cardinality": "ONE",
           "displayName": "sourceFeed",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FeedSource.feed-source-produces-observations.ObservationRecord",
+          "linkTypeRid": "ri.FeedSource.feed-source-observations.ObservationRecord",
           "objectTypeApiName": "FeedSource",
           "status": "ACTIVE"
         },
@@ -1702,25 +1969,26 @@
           "apiName": "governorVerdicts",
           "cardinality": "MANY",
           "displayName": "governorVerdicts",
-          "linkTypeRid": "ri.ObservationRecord.observation-governed-by-verdict.GovernorVerdict",
+          "linkTypeRid": "ri.ObservationRecord.observation-governor-verdicts.GovernorVerdict",
           "objectTypeApiName": "GovernorVerdict",
           "status": "ACTIVE"
         },
         {
-          "apiName": "committedObservations",
-          "cardinality": "MANY",
-          "displayName": "committedObservations",
-          "linkTypeRid": "ri.ObservationRecord.observation-committed-to-table.IcebergTable",
+          "apiName": "targetTable",
+          "cardinality": "ONE",
+          "displayName": "targetTable",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.IcebergTable.iceberg-table-committed-records.ObservationRecord",
           "objectTypeApiName": "IcebergTable",
           "status": "ACTIVE"
         },
         {
-          "apiName": "watchedEntry",
+          "apiName": "processingCycle",
           "cardinality": "ONE",
-          "displayName": "watchedEntry",
+          "displayName": "processingCycle",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WatchlistEntry.watchlist-entry-monitors-observations.ObservationRecord",
-          "objectTypeApiName": "WatchlistEntry",
+          "linkTypeRid": "ri.TickCycle.tick-cycle-processed-observations.ObservationRecord",
+          "objectTypeApiName": "TickCycle",
           "status": "ACTIVE"
         }
       ],
@@ -1728,7 +1996,7 @@
         "aliases": [],
         "apiName": "ObservationRecord",
         "datasources": [],
-        "description": "A single governed observation row that survived governor validation and was appended to an Iceberg table.",
+        "description": "A single geospatial observation row ingested from a feed source, pending or committed to Iceberg.",
         "displayName": "Observation Record",
         "icon": {
           "color": "#2D72D2",
@@ -1738,12 +2006,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "contentAddress": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContentAddress",
-            "rid": "ri.ObservationRecord.contentAddress",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ObservationRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1798,36 +2066,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "feedSource": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FeedSource",
-            "rid": "ri.ObservationRecord.feedSource",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.ObservationRecord.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governorVerdict": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernorVerdict",
-            "rid": "ri.ObservationRecord.governorVerdict",
             "status": {
               "type": "active"
             },
@@ -1846,12 +2090,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "latitude": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Latitude",
+            "rid": "ri.ObservationRecord.latitude",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "longitude": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Longitude",
+            "rid": "ri.ObservationRecord.longitude",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "observedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "ObservedAt",
             "rid": "ri.ObservationRecord.observedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ObservationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ObservationRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceFeedId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceFeedId",
+            "rid": "ri.ObservationRecord.sourceFeedId",
             "status": {
               "type": "active"
             },
@@ -1892,7 +2196,7 @@
     "TickCycle": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1901,11 +2205,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "polledFeeds",
+          "apiName": "processedObservations",
           "cardinality": "MANY",
-          "displayName": "polledFeeds",
-          "linkTypeRid": "ri.TickCycle.tick-cycle-executed-feeds.FeedSource",
-          "objectTypeApiName": "FeedSource",
+          "displayName": "processedObservations",
+          "linkTypeRid": "ri.TickCycle.tick-cycle-processed-observations.ObservationRecord",
+          "objectTypeApiName": "ObservationRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1913,7 +2217,7 @@
         "aliases": [],
         "apiName": "TickCycle",
         "datasources": [],
-        "description": "A single execution of the otent tick actor that polls feeds, governs rows, and commits surviving observations.",
+        "description": "A single scheduled execution of the otent tick command, encompassing feed polling, governance, and commit phases.",
         "displayName": "Tick Cycle",
         "icon": {
           "color": "#2D72D2",
@@ -1923,6 +2227,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TickCycle.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1983,18 +2299,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "feedsPolled": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "FeedsPolled",
-            "rid": "ri.TickCycle.feedsPolled",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2007,24 +2311,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDryRun": {
+          "observationsProcessed": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "IsDryRun",
-            "rid": "ri.TickCycle.isDryRun",
+            "displayName": "ObservationsProcessed",
+            "rid": "ri.TickCycle.observationsProcessed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rowsCommitted": {
+          "observationsRejected": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "RowsCommitted",
-            "rid": "ri.TickCycle.rowsCommitted",
+            "displayName": "ObservationsRejected",
+            "rid": "ri.TickCycle.observationsRejected",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TickCycle.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TickCycle.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2037,6 +2365,18 @@
             },
             "displayName": "StartedAt",
             "rid": "ri.TickCycle.startedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.TickCycle.status",
             "status": {
               "type": "active"
             },
@@ -2077,7 +2417,7 @@
     "WatchlistEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2086,11 +2426,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "monitoredObservations",
+          "apiName": "watchedFeedSources",
           "cardinality": "MANY",
-          "displayName": "monitoredObservations",
-          "linkTypeRid": "ri.WatchlistEntry.watchlist-entry-monitors-observations.ObservationRecord",
-          "objectTypeApiName": "ObservationRecord",
+          "displayName": "watchedFeedSources",
+          "linkTypeRid": "ri.WatchlistEntry.watchlist-entry-targets.FeedSource",
+          "objectTypeApiName": "FeedSource",
           "status": "ACTIVE"
         }
       ],
@@ -2098,7 +2438,7 @@
         "aliases": [],
         "apiName": "WatchlistEntry",
         "datasources": [],
-        "description": "A monitored entity or region tracked by the otent governor for sanctions, coverage gaps, or priority observation.",
+        "description": "A user-curated entry on the watchlist that elevates priority for specific observation records or feed sources.",
         "displayName": "Watchlist Entry",
         "icon": {
           "color": "#2D72D2",
@@ -2114,6 +2454,18 @@
             },
             "displayName": "AddedAt",
             "rid": "ri.WatchlistEntry.addedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WatchlistEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2168,18 +2520,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "geoBoundingBox": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GeoBoundingBox",
-            "rid": "ri.WatchlistEntry.geoBoundingBox",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2204,12 +2544,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "priorityLevel": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WatchlistEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "priority": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "PriorityLevel",
-            "rid": "ri.WatchlistEntry.priorityLevel",
+            "displayName": "Priority",
+            "rid": "ri.WatchlistEntry.priority",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WatchlistEntry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetId",
+            "rid": "ri.WatchlistEntry.targetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetType",
+            "rid": "ri.WatchlistEntry.targetType",
             "status": {
               "type": "active"
             },
@@ -2239,18 +2627,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "watchType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WatchType",
-            "rid": "ri.WatchlistEntry.watchType",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.WatchlistEntry",
@@ -2258,54 +2634,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "otentGeospatialIngestGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "otentGeospatialIngestGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.otent-geospatial-ingest-to-repository-anchor.FeedSource",
+          "objectTypeApiName": "FeedSource",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "otentGeospatialIngestDomainItems",
+          "cardinality": "MANY",
+          "displayName": "otentGeospatialIngestDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.otent-geospatial-ingest-to-canonical-parent.FeedSource",
+          "objectTypeApiName": "FeedSource",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOtentR2",
-    "description": "Ontology for the otent ingest actor that polls open satellite, earthquake, aircraft, fire and vessel feeds, governs each row against an independent governor, and appends surviving observations to Apac",
+    "description": "Ontology for the otent ingest actor that polls open satellite, earthquake, aircraft, fire and vessel feeds, governs each row through an independent governor, and appends surviving observations to Apac",
     "displayName": "Otent Geospatial Observation Ingest",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-otent-r2-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

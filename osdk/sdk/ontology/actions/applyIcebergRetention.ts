@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace applyIcebergRetention {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    catalogEndpoint: {
-      displayName: 'CatalogEndpoint';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    catalogName: {
+      displayName: 'CatalogName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,16 +59,22 @@ export namespace applyIcebergRetention {
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     retentionDays: {
       displayName: 'RetentionDays';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
-    };
-    rowCommitCount: {
-      displayName: 'RowCommitCount';
-      multiplicity: false;
-      nullable: false;
       type: 'integer';
     };
     tableName: {
@@ -70,6 +82,12 @@ export namespace applyIcebergRetention {
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    totalRows: {
+      displayName: 'TotalRows';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,12 @@ export namespace applyIcebergRetention {
   };
 
   /**
-   * Triggers the retention policy for an Iceberg table, removing rows past the configured retention window.
+   * Triggers the retention policy for an Iceberg table, pruning snapshots older than the configured retentionDays.
    */
   export interface Params {
-    readonly catalogEndpoint: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly catalogName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +123,15 @@ export namespace applyIcebergRetention {
 
     readonly lastCommitAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly retentionDays?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly rowCommitCount: ActionParam.PrimitiveType<'integer'>;
-
     readonly tableName: ActionParam.PrimitiveType<'string'>;
+
+    readonly totalRows: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace applyIcebergRetention {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers the retention policy for an Iceberg table, removing rows past the configured retention window.
+     * Triggers the retention policy for an Iceberg table, pruning snapshots older than the configured retentionDays.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyIcebergRetention.Params,
@@ -132,29 +156,32 @@ export namespace applyIcebergRetention {
 }
 
 /**
- * Triggers the retention policy for an Iceberg table, removing rows past the configured retention window.
+ * Triggers the retention policy for an Iceberg table, pruning snapshots older than the configured retentionDays.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} catalogEndpoint
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} catalogName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastCommitAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} [retentionDays]
- * @param {ActionParam.PrimitiveType<"integer">} rowCommitCount
  * @param {ActionParam.PrimitiveType<"string">} tableName
+ * @param {ActionParam.PrimitiveType<"integer">} totalRows
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface applyIcebergRetention extends ActionDefinition<applyIcebergRetention.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyIcebergRetention';
-    description: 'Triggers the retention policy for an Iceberg table, removing rows past the configured retention window.';
+    description: 'Triggers the retention policy for an Iceberg table, pruning snapshots older than the configured retentionDays.';
     displayName: 'Apply Iceberg Retention';
     modifiedEntities: {
       IcebergTable: {

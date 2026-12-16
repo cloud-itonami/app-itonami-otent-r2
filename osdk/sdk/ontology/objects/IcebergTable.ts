@@ -17,30 +17,39 @@ import type {
 
 export namespace IcebergTable {
   export type PropertyKeys =
-    | 'catalogEndpoint'
+    | 'canonicalTargetId'
+    | 'catalogName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'lastCommitAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'retentionDays'
-    | 'rowCommitCount'
     | 'tableName'
+    | 'totalRows'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly targetTable: $SingleLinkAccessor<ObservationRecord>;
+    readonly committedRecords: ObservationRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CatalogEndpoint'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly catalogEndpoint: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CatalogName'
+     */
+    readonly catalogName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +89,33 @@ export namespace IcebergTable {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RetentionDays'
      */
     readonly retentionDays: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RowCommitCount'
-     */
-    readonly rowCommitCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'TableName'
      */
     readonly tableName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalRows'
+     */
+    readonly totalRows: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface IcebergTable extends $ObjectTypeDefinition {
     strictProps: IcebergTable.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IcebergTable';
-    description: 'An Apache Iceberg table in Cloudflare R2 Data Catalog that receives committed observation rows from the otent actor.';
+    description: 'An Apache Iceberg table in Cloudflare R2 Data Catalog that receives committed observation records.';
     displayName: 'Iceberg Table';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface IcebergTable extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetTable: $ObjectMetadata.Link<ObservationRecord, false>;
+      committedRecords: $ObjectMetadata.Link<ObservationRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,15 @@ export interface IcebergTable extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CatalogEndpoint'
+       *   display name: 'CanonicalTargetId'
        */
-      catalogEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CatalogName'
+       */
+      catalogName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +230,33 @@ export interface IcebergTable extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RetentionDays'
        */
       retentionDays: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RowCommitCount'
-       */
-      rowCommitCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'TableName'
        */
       tableName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalRows'
+       */
+      totalRows: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

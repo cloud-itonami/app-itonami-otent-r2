@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateFeedSource {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace activateFeedSource {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    endpointUrl: {
-      displayName: 'EndpointUrl';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -47,6 +47,12 @@ export namespace activateFeedSource {
       nullable: false;
       type: 'string';
     };
+    feedUrl: {
+      displayName: 'FeedUrl';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -56,7 +62,7 @@ export namespace activateFeedSource {
     isActive: {
       displayName: 'IsActive';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
     lastPolledAt: {
@@ -65,11 +71,23 @@ export namespace activateFeedSource {
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     pollIntervalSeconds: {
       displayName: 'PollIntervalSeconds';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,14 @@ export namespace activateFeedSource {
   };
 
   /**
-   * Enables a feed source for polling during the next tick cycle.
+   * Enables polling for a feed source, setting isActive to true and scheduling the next poll interval.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly endpointUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -101,13 +119,19 @@ export namespace activateFeedSource {
 
     readonly feedName: ActionParam.PrimitiveType<'string'>;
 
+    readonly feedUrl: ActionParam.PrimitiveType<'string'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
     readonly lastPolledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly pollIntervalSeconds: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pollIntervalSeconds?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace activateFeedSource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enables a feed source for polling during the next tick cycle.
+     * Enables polling for a feed source, setting isActive to true and scheduling the next poll interval.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateFeedSource.Params,
@@ -132,29 +156,32 @@ export namespace activateFeedSource {
 }
 
 /**
- * Enables a feed source for polling during the next tick cycle.
+ * Enables polling for a feed source, setting isActive to true and scheduling the next poll interval.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} endpointUrl
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} feedName
+ * @param {ActionParam.PrimitiveType<"string">} feedUrl
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastPolledAt]
- * @param {ActionParam.PrimitiveType<"integer">} pollIntervalSeconds
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [pollIntervalSeconds]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateFeedSource extends ActionDefinition<activateFeedSource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateFeedSource';
-    description: 'Enables a feed source for polling during the next tick cycle.';
+    description: 'Enables polling for a feed source, setting isActive to true and scheduling the next poll interval.';
     displayName: 'Activate Feed Source';
     modifiedEntities: {
       FeedSource: {
