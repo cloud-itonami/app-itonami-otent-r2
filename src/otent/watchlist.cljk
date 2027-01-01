@@ -31,8 +31,8 @@
   fleet tankers that had been attacked were in its data. They were not, and
   could not be: every attack was in the Black Sea or the Mediterranean and
   the vessel feed was the Finnish receiver network. A global collector
-  filtered to listed vessels covers exactly those hulls -- QENDIL, JAMES II,
-  ALTURA, VELORA, KAIROS, VIRAT -- and costs a fraction of the firehose.
+  filtered to listed vessels covers exactly those hulls and costs a fraction of
+  the firehose.
 
   What it gives up is the ability to ask later about a vessel that was not
   on a list at the time it sailed past. That is a real loss and it is the

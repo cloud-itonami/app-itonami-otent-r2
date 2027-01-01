@@ -59,12 +59,12 @@
 
   So a join on the bare number silently links a company to a ship it has
   nothing to do with. Measured on the 2026-08-28 multi-jurisdiction export:
-  **one collision in 2,607 values.** `IMO9036387` is both the Chinese vessel
-  `New Konk` and the North Korean firm `KOREA YUJONG SHIPPING CO LTD`.
+  **one collision in 2,607 values.** One number is both a vessel of one
+  country and a firm of another, and the two have nothing to do with each other.
 
   One in 2,607 is the dangerous frequency. It will not appear in a test
   anybody writes by hand, it will not appear in a spot check, and when it
-  fires it asserts that a DPRK shipping company operates a vessel it does
+  fires it asserts that a listed shipping company operates a vessel it does
   not -- an error in the direction that matters.
 
   These tables therefore keep the two in DIFFERENTLY NAMED columns --
