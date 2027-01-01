@@ -22,8 +22,8 @@
   **It will not conflate the two IMO registries.** A vessel joins on its IMO
   Ship Number; an organization carries an IMO Company Number. Same format,
   same property name upstream, different registries -- and on the live data
-  exactly one value is both (`IMO9036387` is a Chinese vessel and a North
-  Korean firm). The org side is never used as a join key here.
+  exactly one value is both (a vessel of one country and a firm of
+  another). The org side is never used as a join key here.
 
   **It will not call an unchecked vessel clean.** A ship that broadcasts no
   IMO cannot be looked up at all. Those are counted and reported as
@@ -164,7 +164,7 @@
        (concat ["" "fleets behind these vessels (hulls in this coverage):"]
                ;; A separator, not padding alone. `.padEnd` does nothing to a
                ;; name longer than the pad, and the count then runs into it:
-               ;; `MARINE RESCUE SERVICE4` reads as one token. This is the
+               ;; `EXAMPLE RESCUE SERVICE4` reads as one token. This is the
                ;; second time that shape has shipped in this repository -- the
                ;; coverage table had it with `vessel-static2070` -- so the
                ;; separator is the fix rather than a wider pad, which only

@@ -273,7 +273,7 @@
         (is (string? (:object-id o)))
         (is (seq (:object-id o)))))
     (testing "the IMO is stored as the bare digits that an AIS broadcast
-              carries, not as the `IMO9427366` the CSV writes -- the join
+              carries, not as the `IMO9900010` the CSV writes -- the join
               is the whole point and it has to be possible without a
               string transform at query time"
       (doseq [o ok]
@@ -317,7 +317,7 @@
     (is (= [:opensanctions/no-entity-id] (map :error (:failed r))))))
 
 (deftest ownership-strips-the-imo-prefix-the-join-needs-gone
-  (testing "`imoNumber` is written `IMO9253325` here and the bare digits are
+  (testing "`imoNumber` is written `IMO9900010` here and the bare digits are
             what an AIS transponder broadcasts. Joining without stripping it
             returns ZERO rows -- which reads exactly like `no ship in these
             waters has a recorded owner`, and was the first answer this join
@@ -359,7 +359,7 @@
             protecting something real. The answer is the filter, not a rename
             that stops the rule noticing."
     (let [csv (str "{\"id\":\"p1\",\"schema\":\"Person\",\"properties\":{\"name\":[\"A Person\"]}}\n"
-                   "{\"id\":\"v1\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"SHIP\"],\"imoNumber\":[\"IMO9253325\"]}}\n"
+                   "{\"id\":\"v1\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"SHIP\"],\"imoNumber\":[\"IMO9900010\"]}}\n"
                    "{\"id\":\"o1\",\"schema\":\"Ownership\",\"properties\":{\"asset\":[\"v1\"],\"owner\":[\"p1\"]}}\n")
           r (p/opensanctions-ownership csv (feeds/by-id :opensanctions-ownership)
                                        "https://example.test" now "sha")]
@@ -422,8 +422,8 @@
             check."
     (let [nd (str "{\"id\":\"p1\",\"schema\":\"Person\",\"properties\":{\"name\":[\"A Person\"]}}\n"
                   "{\"id\":\"c1\",\"schema\":\"Organization\",\"properties\":{\"name\":[\"A Co\"],\"imoNumber\":[\"1234567\"]}}\n"
-                  "{\"id\":\"v1\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"SHIP\"],\"imoNumber\":[\"IMO9253325\"]}}\n"
-                  "{\"id\":\"v2\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"SHIP2\"],\"imoNumber\":[\"IMO9546722\"]}}\n"
+                  "{\"id\":\"v1\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"SHIP\"],\"imoNumber\":[\"IMO9900010\"]}}\n"
+                  "{\"id\":\"v2\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"SHIP2\"],\"imoNumber\":[\"IMO9900034\"]}}\n"
                   "{\"id\":\"o1\",\"schema\":\"Ownership\",\"properties\":{\"asset\":[\"v1\"],\"owner\":[\"p1\"]}}\n"
                   "{\"id\":\"o2\",\"schema\":\"Ownership\",\"properties\":{\"asset\":[\"v2\"],\"owner\":[\"c1\"]}}\n")
           r (p/opensanctions-organizations nd (feeds/by-id :opensanctions-organizations)
@@ -439,7 +439,7 @@
   (testing "fifteen of the 555 carry nothing. A blank there reads like a gap
             in the ingest; `has_identifier` says it is a fact about the firm."
     (let [nd (str "{\"id\":\"c9\",\"schema\":\"Organization\",\"properties\":{\"name\":[\"Anon Co\"]}}\n"
-                  "{\"id\":\"v9\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"S\"],\"imoNumber\":[\"IMO9253325\"]}}\n"
+                  "{\"id\":\"v9\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"S\"],\"imoNumber\":[\"IMO9900010\"]}}\n"
                   "{\"id\":\"o9\",\"schema\":\"Ownership\",\"properties\":{\"asset\":[\"v9\"],\"owner\":[\"c9\"]}}\n")
           r (p/opensanctions-organizations nd (feeds/by-id :opensanctions-organizations)
                                            "https://example.test" now "sha")]
@@ -454,11 +454,11 @@
             index looks exactly like a sanctions list with nobody on it."
     (doseq [[label nd]
             [["compact, as the export emits"
-              (str "{\"id\":\"v1\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"S\"],\"imoNumber\":[\"IMO9253325\"]}}\n"
+              (str "{\"id\":\"v1\",\"schema\":\"Vessel\",\"properties\":{\"name\":[\"S\"],\"imoNumber\":[\"IMO9900010\"]}}\n"
                    "{\"id\":\"c1\",\"schema\":\"Organization\",\"properties\":{\"name\":[\"A Co\"]}}\n"
                    "{\"id\":\"o1\",\"schema\":\"Ownership\",\"properties\":{\"asset\":[\"v1\"],\"owner\":[\"c1\"]}}\n")]
              ["spaced, as a pretty-printer emits"
-              (str "{\"id\": \"v1\", \"schema\": \"Vessel\", \"properties\": {\"name\": [\"S\"], \"imoNumber\": [\"IMO9253325\"]}}\n"
+              (str "{\"id\": \"v1\", \"schema\": \"Vessel\", \"properties\": {\"name\": [\"S\"], \"imoNumber\": [\"IMO9900010\"]}}\n"
                    "{\"id\": \"c1\", \"schema\": \"Organization\", \"properties\": {\"name\": [\"A Co\"]}}\n"
                    "{\"id\": \"o1\", \"schema\": \"Ownership\", \"properties\": {\"asset\": [\"v1\"], \"owner\": [\"c1\"]}}\n")]]]
       (testing label
@@ -466,21 +466,21 @@
                                            "https://example.test" now "sha")]
           (is (= 1 (count (:ok r)))
               "the prefilter dropped every line for a formatting reason")
-          (is (= "9253325" (get-in (first (:ok r)) [:attrs :asset_imo]))))))))
+          (is (= "9900010" (get-in (first (:ok r)) [:attrs :asset_imo]))))))))
 
 (deftest the-two-imo-registries-are-never-the-same-column
   (testing "an IMO Ship Number identifies a hull; an IMO Company Number
             identifies an owner or manager. Different registries, same
             seven-digit format, and in FollowTheMoney the same property name
             `imoNumber` on both schemas. Measured on the 2026-08-28 export:
-            IMO9036387 is BOTH the Chinese vessel `New Konk` and the North
-            Korean firm `KOREA YUJONG SHIPPING CO LTD`."
+            one number is BOTH a vessel and a firm of another country. The
+            names and numbers below are made up."
     (let [nd (str "{\"id\":\"v1\",\"schema\":\"Vessel\",\"properties\":"
-                  "{\"name\":[\"New Konk\"],\"imoNumber\":[\"IMO9036387\"]}}\n"
+                  "{\"name\":[\"EXAMPLE SHIP 01\"],\"imoNumber\":[\"IMO9900022\"]}}\n"
                   "{\"id\":\"c1\",\"schema\":\"Organization\",\"properties\":"
-                  "{\"name\":[\"KOREA YUJONG SHIPPING CO LTD\"],\"imoNumber\":[\"IMO9036387\"]}}\n"
+                  "{\"name\":[\"Example Shipping 1 Ltd\"],\"imoNumber\":[\"IMO9900022\"]}}\n"
                   "{\"id\":\"v2\",\"schema\":\"Vessel\",\"properties\":"
-                  "{\"name\":[\"OTHER\"],\"imoNumber\":[\"IMO9253325\"]}}\n"
+                  "{\"name\":[\"OTHER\"],\"imoNumber\":[\"IMO9900010\"]}}\n"
                   "{\"id\":\"o1\",\"schema\":\"Ownership\",\"properties\":{\"asset\":[\"v2\"],\"owner\":[\"c1\"]}}\n")
           own (p/opensanctions-ownership nd (feeds/by-id :opensanctions-ownership)
                                          "https://example.test" now "sha")
@@ -488,16 +488,16 @@
                                              "https://example.test" now "sha")
           edge (first (:ok own))
           firm (first (:ok org))]
-      (is (= "9253325" (get-in edge [:attrs :asset_imo]))
+      (is (= "9900010" (get-in edge [:attrs :asset_imo]))
           "the ownership row carries the SHIP number of the ship it is about")
-      (is (= "IMO9036387" (get-in firm [:attrs :imo_company_no]))
+      (is (= "IMO9900022" (get-in firm [:attrs :imo_company_no]))
           "the organization row carries the COMPANY number")
       (is (not= (get-in edge [:attrs :asset_imo])
                 (get-in firm [:attrs :imo_company_no]))
           "and they are different columns, so no join can conflate them")
       (testing "the trap, spelled out: joining the bare numbers links this
-                DPRK firm to a Chinese vessel it has nothing to do with"
-        (is (= "9036387" (str/replace (get-in firm [:attrs :imo_company_no]) #"^IMO" ""))
+                firm to a vessel it has nothing to do with"
+        (is (= "9900022" (str/replace (get-in firm [:attrs :imo_company_no]) #"^IMO" ""))
             "the company number equals a real, unrelated hull number")))))
 
 (deftest the-imo-namespaces-are-named-rather-than-remembered

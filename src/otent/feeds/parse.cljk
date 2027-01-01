@@ -417,7 +417,7 @@
                             :lat nil :lon nil :alt-km nil
                             :attrs {:entity_type (some-> (get r "type") str/trim not-empty)
                                     :ship_name (some-> (get r "caption") str/trim not-empty)
-                                    ;; The column is `IMO9427366`; the bare
+                                    ;; The column is `IMO9900010`; the bare
                                     ;; digits are what joins against an AIS
                                     ;; broadcast.
                                     :imo (some-> (get r "imo") str/trim
@@ -490,7 +490,7 @@
 
   ## The prefix that made the join silently empty
 
-  `imoNumber` here is `IMO9253325`, not `9253325`. Joining on the bare digits
+  `imoNumber` here is `IMO9900010`, not `9900010`. Joining on the bare digits
   an AIS transponder broadcasts returns ZERO rows, and zero rows looks exactly
   like `no ship in these waters has a recorded owner` -- which was the first
   answer this join gave. It was wrong: with the prefix stripped, twenty of
@@ -541,7 +541,7 @@
               (fn [acc2 [a o]]
                 (let [av (get ents a) ov (get ents o)
                       natural-person? (= "Person" (get ov "schema"))
-                      ;; `IMO9253325` -> `9253325`. The whole reason this
+                      ;; `IMO9900010` -> `9900010`. The whole reason this
                       ;; parser exists in one place.
                       imo (some-> (first (ftm-prop av "imoNumber"))
                                   str/trim (str/replace #"^IMO" "") not-empty)]
@@ -598,9 +598,9 @@
   GLEIF and take the LEI. Measured 2026-08-27 on a sample of 40 of the 555
   controlling organizations: **four exact-name hits, and only ONE of those
   agreed on jurisdiction.** The other three were different companies wearing
-  the same name -- GLEIF placed `Odyssey Marine Inc.` in Nevada and
-  `Patriot Inc.` in Delaware where the sanctions record says Marshall
-  Islands, and `EVER SHINING LIMITED` in Hong Kong against China.
+  the same name -- GLEIF placed two of them in Nevada and Delaware where the
+  sanctions record says Marshall Islands, and the third one in Hong Kong
+  against China.
 
   Recording those as identity would have asserted that a Nevada company owns
   a sanctioned tanker. The error direction on that is defamatory, which is
