@@ -302,10 +302,9 @@ against any day's data is.
 ### One list is not the answer
 
 The first version of that join used the OFAC SDN list only and reported
-**20**. The multi-jurisdiction table reports **60**. A third. The proof
-case is the tanker `QENDIL`, struck in the Mediterranean in December 2025:
-EU- and UK-designated, and **not on the OFAC SDN list at all** — so a
-check against one authority would have called it clean.
+**20**. The multi-jurisdiction table reports **60**. A third. A ship can
+be designated by two authorities and **not be on the OFAC SDN list at
+all** — so a check against one authority would have called it clean.
 
 ### Three risk tags that are three different claims
 
@@ -332,7 +331,7 @@ byte-identical payload rule before the watermark is consulted.
 records carry neither IMO nor MMSI** and keying on a vessel identifier
 would drop exactly the entries whose identity is most obscured. IMO and
 MMSI ride as attributes, and the IMO is stored as the bare seven digits an
-AIS transponder broadcasts rather than the `IMO9427366` the CSV writes —
+AIS transponder broadcasts rather than the `IMO9900010` the CSV writes —
 the join is the point, and it has to work without a string transform at
 query time.
 
@@ -357,15 +356,18 @@ otent sanctions  1,375 vessels in coverage
     sanctioned   66
     with a named controlling organization 49
 
-  ZODIAK        IMO 9513139  mare.shadow,poi,sanction
-      -> Prominent Shipmanagement Ltd (hk) Property in the interest of;
-         Glory Shipping HK Limited (hk)
+  EXAMPLE SHIP 01  IMO 9900010  mare.shadow,poi,sanction
+      -> Example Shipping 1 Ltd (xx) Property in the interest of;
+         Example Shipping 2 Ltd (xx)
 
 fleets behind these vessels (hulls in this coverage):
-  JOINT STOCK COMPANY SOVCOMFLOT                 4
-  Prominent Shipmanagement Limited               2
-  Sand Gemi Isletmeciligi AS                     2
+  Example Shipping 3 Ltd                         4
+  Example Shipping 1 Ltd                         2
+  Example Shipping 4 Ltd                         2
 ```
+
+The names and ship numbers in the examples of this file are made up; the
+counts are measured.
 
 **This was an ad-hoc script run by hand six times over two days**, and two of
 those runs were wrong in ways nobody could see afterwards: one joined OFAC
@@ -377,7 +379,7 @@ Three things it refuses to do:
 
 | | |
 |---|---|
-| conflate the two IMO registries | a vessel joins on its Ship Number; the organization's Company Number is never a key. On the live data `IMO9036387` is both a Chinese vessel and a North Korean firm |
+| conflate the two IMO registries | a vessel joins on its Ship Number; the organization's Company Number is never a key. On the live data one value is both a vessel and a firm in another country |
 | call an unchecked vessel clean | **478 of 1,375 broadcast no IMO** and cannot be looked up at all. They are `unchecked`, never folded into `not listed` |
 | report on tables it could not read | any input missing is exit **2**, not a clean run with small numbers |
 
@@ -401,21 +403,21 @@ the catalog:
 where it is (otent_vessel) x what it says it is (otent_vessel_static)
                            x who controls it (otent_ownership_link)
 
-  SALUT       -> Prominent Shipmanagement Limited   hk  Property in the interest of
-  SOLARIS     -> JOINT STOCK COMPANY SOVCOMFLOT     ru  Property in the interest of
-  AVANGARD    -> HS Atlantica Limited               lr  Property in the interest of
-  AVANGARD    -> Hennesea Holdings Limited          ae  Property in the interest of
+  EXAMPLE SHIP 02  -> Example Shipping 1 Ltd   xx  Property in the interest of
+  EXAMPLE SHIP 03  -> Example Shipping 3 Ltd   xx  Property in the interest of
+  EXAMPLE SHIP 04  -> Example Shipping 5 Ltd   xx  Property in the interest of
+  EXAMPLE SHIP 04  -> Example Shipping 6 Ltd   xx  Property in the interest of
 ```
 
-21 edges behind the vessels in Finnish AIS coverage. `AVANGARD` has two,
+21 edges behind the vessels in Finnish AIS coverage. One vessel has two,
 which is why this is **one row per edge**: a hull can be owned and
 separately held in someone's interest, and folding to a `vessel -> owner`
 column would drop the second and make the fleet-size question unanswerable.
-SOVCOMFLOT is behind 4 hulls in the Gulf of Finland and **81 in the table**.
+One organization is behind 4 hulls in the Gulf of Finland and **81 in the table**.
 
 ### The prefix that made the join silently empty
 
-`imoNumber` is written `IMO9253325`; the bare digits are what an AIS
+`imoNumber` is written `IMO9900022`; the bare digits are what an AIS
 transponder broadcasts. Joining without stripping it returned **zero rows**,
 which reads exactly like *no ship in these waters has a recorded owner* —
 and was the first answer this join gave. With the prefix off, twenty of
@@ -447,12 +449,12 @@ seven-digit format — and in FollowTheMoney the same property name,
 Measured on the 2026-08-28 export: **one collision in 2,607 values.**
 
 ```
-IMO9036387  Vessel        New Konk                       cn
-IMO9036387  Organization  KOREA YUJONG SHIPPING CO LTD   kp
+IMO9900034  Vessel        EXAMPLE SHIP 05                xx
+IMO9900034  Organization  Example Shipping 7 Ltd         yy
 ```
 
-A join on the bare number links a North Korean shipping company to a
-Chinese vessel it has nothing to do with. **One in 2,607 is the dangerous
+A join on the bare number links a shipping company to a foreign vessel it
+has nothing to do with. **One in 2,607 is the dangerous
 frequency** — it will not show up in a hand-written test or a spot check,
 and when it fires the error runs in the direction that matters.
 
@@ -482,12 +484,12 @@ the 555 controlling organizations:
 | of those, jurisdiction also agrees | **1** |
 
 The other three are different companies wearing the same name. GLEIF places
-`Odyssey Marine Inc.` in Nevada and `Patriot Inc.` in Delaware where the
-sanctions record says Marshall Islands; `EVER SHINING LIMITED` is Hong Kong
-against China. **Recording those as identity would assert that a Nevada
-company owns a sanctioned tanker**, and the error direction on that one is
-defamatory. So `otent_org_identity` records only identifiers the source
-itself published and matches nothing by name.
+two companies in Nevada and Delaware where the sanctions record says Marshall
+Islands; a third one is Hong Kong against China. **Recording those as
+identity would assert that a Nevada company owns a sanctioned tanker**, and
+the error direction on that one is defamatory. So `otent_org_identity`
+records only identifiers the source itself published and matches nothing by
+name.
 
 What the population actually carries, measured across all 555:
 
@@ -508,8 +510,7 @@ and registry sources rather than to a securities identifier.
 behind the Finnish-coverage fleet has a parent, a director or a subsidiary
 recorded in this graph. OFAC records who owns an asset, not who owns the
 owner. GLEIF is the source for that and is partial too — it has
-`SOVCOMFLOT` (LEI 89450003E1QO0BQ8WF75, CC0) and does not have the Hong
-Kong manager.
+one of the operators (CC0) and does not have the manager.
 
 ### The OFAC ceiling came off, and the global number was the wrong one
 
@@ -533,11 +534,9 @@ shadow fleet specifically while OFAC's list is weighted elsewhere. **A
 global average would have understated the gain by a factor of ten** — the
 wrong measurement, honestly reported, which is its own failure mode.
 
-What arrived with it is the shape you would expect: Turkish managers
-(`Sand Gemi Isletmeciligi`, `Tokyo Gemi Isletmeciligi`), Vietnamese
-(`Hung Phat`), Chinese (`WU HU SHIPMANAGEMENT`, `She Shan`), and a long
-tail of jurisdiction-less shells — `Blossom Bridge Corp`,
-`Seafaring Savants LLC`, `Voyage Craft Inc`, `Oasis Bloom Corp`.
+What arrived with it is the shape you would expect: managers from
+several countries, and a long tail of companies with no recorded
+jurisdiction.
 
 Cost, measured: 353 MB, 291,570 entities, **37 s and 1.88 GB peak RSS** per
 parse. `ftm-index` drops the 160,413 `Sanction` and 24,113 `Address` rows on
