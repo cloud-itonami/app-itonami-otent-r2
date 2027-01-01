@@ -302,10 +302,9 @@ against any day's data is.
 ### One list is not the answer
 
 The first version of that join used the OFAC SDN list only and reported
-**20**. The multi-jurisdiction table reports **60**. A third. The proof
-case is the tanker `QENDIL`, struck in the Mediterranean in December 2025:
-EU- and UK-designated, and **not on the OFAC SDN list at all** — so a
-check against one authority would have called it clean.
+**20**. The multi-jurisdiction table reports **60**. A third. A ship can
+be designated by two authorities and **not be on the OFAC SDN list at
+all** — so a check against one authority would have called it clean.
 
 ### Three risk tags that are three different claims
 
@@ -332,7 +331,7 @@ byte-identical payload rule before the watermark is consulted.
 records carry neither IMO nor MMSI** and keying on a vessel identifier
 would drop exactly the entries whose identity is most obscured. IMO and
 MMSI ride as attributes, and the IMO is stored as the bare seven digits an
-AIS transponder broadcasts rather than the `IMO9427366` the CSV writes —
+AIS transponder broadcasts rather than the `IMO9900010` the CSV writes —
 the join is the point, and it has to work without a string transform at
 query time.
 
@@ -485,12 +484,12 @@ the 555 controlling organizations:
 | of those, jurisdiction also agrees | **1** |
 
 The other three are different companies wearing the same name. GLEIF places
-`Odyssey Marine Inc.` in Nevada and `Patriot Inc.` in Delaware where the
-sanctions record says Marshall Islands; `EVER SHINING LIMITED` is Hong Kong
-against China. **Recording those as identity would assert that a Nevada
-company owns a sanctioned tanker**, and the error direction on that one is
-defamatory. So `otent_org_identity` records only identifiers the source
-itself published and matches nothing by name.
+two companies in Nevada and Delaware where the sanctions record says Marshall
+Islands; a third one is Hong Kong against China. **Recording those as
+identity would assert that a Nevada company owns a sanctioned tanker**, and
+the error direction on that one is defamatory. So `otent_org_identity`
+records only identifiers the source itself published and matches nothing by
+name.
 
 What the population actually carries, measured across all 555:
 
